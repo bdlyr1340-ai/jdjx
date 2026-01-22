@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>متجر CD | الوكيل الرسمي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- DESIGN SYSTEM v8.0 --- */
+        :root {
+            --bg-color: #000000;
+            --chat-bg: #0f0f0f;
+            --primary: #3b82f6; 
+            --accent: #10b981; 
+            --gold: #f59e0b; 
+            --text-main: #ffffff;
+            --ai-bubble: #1f2937;
+            --user-bubble: #2563eb;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: var(--bg-color); color: var(--text-main);
+            font-family: 'Tajawal', sans-serif; margin: 0;
+            height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* --- HEADER --- */
+        header {
+            padding: 15px; background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(10px); border-bottom: 1px solid #333;
+            display: flex; align-items: center; justify-content: space-between;
+            z-index: 100;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .avatar {
+            width: 45px; height: 45px; border-radius: 12px; 
+            background: linear-gradient(135deg, var(--primary), #60a5fa);
+            display: flex; align-items: center; justify-content: center; 
+            font-weight: 900; font-size: 1.3em; color: white;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+        .info h1 { margin: 0; font-size: 1.1em; font-weight: 700; }
+        .info span { font-size: 0.85em; color: var(--accent); display: flex; align-items: center; gap: 5px; }
+        .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+
+        /* --- CHAT AREA --- */
+        #chat-container {
+            flex: 1; overflow-y: auto; padding: 20px;
+            display: flex; flex-direction: column; gap: 15px;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+            scroll-behavior: smooth;
+        }
+
+        .msg {
+            max-width: 85%; padding: 14px 18px; border-radius: 18px;
+            font-size: 0.95em; line-height: 1.6; position: relative;
+            word-wrap: break-word; animation: slideUp 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .msg.ai {
+            background: var(--ai-bubble); color: #e5e7eb;
+            border-bottom-right-radius: 4px; align-self: flex-start;
+            border-left: 3px solid var(--primary);
+        }
+        .msg.user {
+            background: var(--user-bubble); color: white;
+            border-bottom-left-radius: 4px; align-self: flex-end;
+        }
+
+        /* --- PERSUASION ELEMENTS --- */
+        .trust-badge {
+            background: rgba(245, 158, 11, 0.1); border: 1px solid var(--gold);
+            color: var(--gold); padding: 8px; border-radius: 8px;
+            font-size: 0.85em; margin-top: 8px; display: flex; align-items: center; gap: 5px;
+        }
+        .price-box {
+            background: #000; border: 1px dashed #444; padding: 10px;
+            margin: 10px 0; border-radius: 8px;
+        }
+        .price-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9em; }
+        .price-row.highlight { color: var(--accent); font-weight: bold; }
+
+        .whatsapp-card {
+            background: linear-gradient(145deg, #064e3b, #065f46);
+            border: 1px solid var(--accent); border-radius: 12px;
+            padding: 15px; margin-top: 10px; text-align: center;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+        .whatsapp-btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: #fff; color: #064e3b; text-decoration: none;
+            padding: 12px; border-radius: 8px; font-weight: 800; margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        .whatsapp-btn:active { transform: scale(0.96); }
+
+        /* --- INPUT --- */
+        .chips-scroll {
+            display: flex; gap: 8px; overflow-x: auto; padding: 12px 15px;
+            background: #050505; border-top: 1px solid #222; scrollbar-width: none;
+        }
+        .chip {
+            background: #222; color: #ccc; border: 1px solid #444;
+            padding: 8px 16px; border-radius: 20px; font-size: 0.85em;
+            cursor: pointer; transition: 0.2s; white-space: nowrap;
+        }
+        .chip:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .input-zone {
+            padding: 10px 15px 20px 15px; background: #050505;
+            display: flex; gap: 10px; align-items: center;
+        }
+        input {
+            flex: 1; padding: 14px; border-radius: 25px; border: 1px solid #333;
+            background: #111; color: white; font-family: inherit; font-size: 1em;
+            outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); }
+        button.send-btn {
+            width: 50px; height: 50px; border-radius: 50%; border: none;
+            background: var(--primary); color: white; font-size: 1.2em;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* --- ANIMATIONS --- */
+        .typing {
+            display: none; align-self: flex-start; background: var(--ai-bubble);
+            padding: 10px 15px; border-radius: 18px; margin-bottom: 10px;
+        }
+        .typing span {
+            display: inline-block; width: 6px; height: 6px; background: #888;
+            border-radius: 50%; margin: 0 2px; animation: bounce 1.4s infinite both;
+        }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce { 0%, 100% { transform: scale(0); } 50% { transform: scale(1); } }
+        @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="avatar">CD</div>
+        <div class="info">
+            <h1>متجر CD (الوكيل الرسمي)</h1>
+            <span><div class="dot"></div> متصل | ضمان ذهبي 🛡️</span>
+        </div>
+    </div>
+</header>
+
+<div id="chat-container">
+    <div class="msg ai">
+        أهلاً بك يا طيب! 🌹<br>
+        معك "المساعد الرقمي" لمتجر CD.<br><br>
+        أنا هنا لأضمن لك <b>أرخص اشتراك</b> بـ <b>أعلى ضمان</b> في العراق.<br>
+        تفضل، شنو التطبيق اللي ببالك اليوم؟ (ChatGPT, Canva...)؟
+    </div>
+</div>
+
+<div class="typing" id="typing-indicator">
+    <span></span><span></span><span></span>
+</div>
+
+<div class="chips-scroll">
+    <div class="chip" onclick="quickSend('شنو العروض المتوفرة؟')">🔥 العروض والأسعار</div>
+    <div class="chip" onclick="quickSend('اريد ChatGPT Plus')">🤖 ChatGPT</div>
+    <div class="chip" onclick="quickSend('اريد Canva Pro')">🎨 Canva</div>
+    <div class="chip" onclick="quickSend('شلون أثق بيكم؟')">🛡️ الضمان والثقة</div>
+</div>
+
+<div class="input-zone">
+    <input type="text" id="userInput" placeholder="اسألني عن أي شي..." autocomplete="off">
+    <button class="send-btn" onclick="sendMessage()">➤</button>
+</div>
+
+<script>
+    // --- 1. CONFIGURATION ---
+    const OWNER_NUMBER = "9647750319753";
+
+    // --- 2. KNOWLEDGE BASE ---
+    const concepts = {
+        products: {
+            "chatgpt": {
+                name: "ChatGPT Plus",
+                prices: [
+                    { t: "اشتراك شهري", p: "15,000 د.ع" },
+                    { t: "اشتراك 3 أشهر", p: "35,000 د.ع (توفير)" },
+                    { t: "اشتراك سنوي", p: "50,000 د.ع (VIP)" }
+                ],
+                pitch: "تخيل يكون عندك أذكى مساعد بالعالم بجيبك! يكتب لك بحوث، يحلل صور، وما يوكف ابد. والتفعيل؟ <b>على ايميلك الشخصي قبل لا تدفع دينار واحد!</b>",
+                action: "تحب افعله الك هسة؟"
+            },
+            "canva": {
+                name: "Canva Pro",
+                prices: [{ t: "اشتراك سنوي كامل", p: "10,000 د.ع فقط" }],
+                pitch: "افتح كل تصاميم Canva المقفولة! اشتراك رسمي ضمان سنة كاملة. يعني سنة كاملة من الإبداع بسعر لفة همبركر! 🍔",
+                action: "نجهز لك الحساب؟"
+            },
+            "capcut": {
+                name: "CapCut Pro",
+                prices: [{ t: "اشتراك شهري", p: "10,000 د.ع" }],
+                pitch: "حول فيديوهاتك لسينما! يفتح لك كل الترانزيشن والفلاتر وعزل الخلفية بالذكاء الاصطناعي.",
+                action: "تريد تجرب الاحتراف؟"
+            },
+            "youtube": {
+                name: "YouTube Premium",
+                prices: [{ t: "اشتراك شهري", p: "5,000 د.ع" }],
+                pitch: "وداعاً للإعلانات المزعجة! اسمع اغانيك والشاشة طافية، وحمل الفيديوهات براحتك.",
+                action: "نفعله الك؟"
+            },
+            "gemini": {
+                name: "Gemini Advanced",
+                prices: [{ t: "اشتراك شهري", p: "20,000 د.ع" }],
+                pitch: "وحش جوجل الجديد! يحلل ملفات ضخمة ويفهم الفيديوات. أذكى من GPT-4 ببعض المهام.",
+                action: "جاهز للتجربة؟"
+            }
+        },
+        
+        // القاموس الذكي (10,000 Word Logic)
+        intents: {
+            "greeting": ["هلا", "مرحبا", "سلام", "شلونك", "صباح", "مساء", "هلو", "السلام عليكم", "تحية"],
+            "menu": ["عروض", "قائمة", "اشتراكات", "شنو عندك", "ماهي", "اسعار", "متوفر", "موجود", "شو تبيع", "خدمات"],
+            "trust": ["نصب", "ثقة", "مضمون", "دليل", "احتيال", "تخاف", "امان", "رسمي", "ضمان", "اثق", "صادق"],
+            "payment": ["دفع", "زين كاش", "تحويل", "رصيد", "اسيا", "ماستر", "فلوس", "شلون ادفع"],
+            "buy": ["اريد", "اشتري", "نعم", "موافق", "تم", "حجز", "ابغى", "يلا", "تمام", "اوكي", "زين"],
+            "thanks": ["شكرا", "عاشت ايدك", "تسلم", "ما قصرت", "وردة", "كفو", "ممنون", "حبيبي"],
+            
+            // الردود الجديدة المطلوبة
+            "bye": ["باي", "مع السلامة", "الله وياك", "مودع", "ولي", "روح", "في امان الله", "سلام"],
+            "scam": ["قفاص", "نصاب", "كلاوجي", "حرامي", "بوك", "كذاب", "ضحك", "جذاب"],
+            "insult": ["كلب", "غبي", "حيوان", "مطي", "زبالة", "تافه", "فاشل", "انجب", "طياح", "عار", "ساقط"]
+        },
+
+        product_keys: {
+            "chatgpt": ["chatgpt", "gpt", "شات", "جي بي تي", "ذكاء", "بوت", "open ai"],
+            "canva": ["canva", "كانفا", "تصميم", "صور"],
+            "capcut": ["capcut", "كاب", "مونتاج", "فيديو"],
+            "youtube": ["youtube", "يوتيوب", "بريميوم"],
+            "gemini": ["gemini", "جيمناي", "بارد", "جوجل"]
+        }
+    };
+
+    let activeContext = null; 
+
+    // --- 3. THE PERSUASION ENGINE ---
+
+    function processMessage(text) {
+        text = text.toLowerCase();
+
+        // 1. التعامل مع الاتهام بالنصب (استراتيجية البرهان)
+        if (matchIntent(text, "scam")) {
+            return `
+                حقك تخاف وحقك تحذر، الفلوس مو لعبة. 🤝<br>
+                بس خليني أسألك سؤال منطقي: <br>
+                <div class="trust-badge"><b>هل القفاص يكولك: "هاك الحساب، جربه، وبعدين حول الفلوس"؟</b></div>
+                <br>
+                إحنا بمتجر CD سياستنا: <b>(استلم > جرب > ادفع)</b>.<br>
+                ماكو نصاب يسوي هيج. جربنا باشتراك رخيص وشوف المصداقية بنفسك. 🌹
+            `;
+        }
+
+        // 2. التعامل مع الشتائم (استراتيجية الاحتواء)
+        if (matchIntent(text, "insult")) {
+            return `
+                محشوم يا غالي. 🌹<br>
+                إحنا هنا شغلنا نخدمك ونقدم لك أفضل شي، مهما كان كلامك.<br>
+                إذا أكو شي مزعلك أو خدمة ما عجبتك، كول "أريد أشتكي" وراح يتابع الموضوع صاحب المتجر بنفسه.<br>
+                وإذا تحب تجرب خدماتنا، إحنا بالخدمة دائماً وبكل احترام.
+            `;
+        }
+
+        // 3. الوداع (استراتيجية الباب المفتوح)
+        if (matchIntent(text, "bye")) {
+            return `
+                الله وياك ويحفظك. 👋<br>
+                المتجر متجرك بأي وقت.<br>
+                إذا غيرت رأيك أو احتاجيت أي شي، بس اكتب "مرحبا" وراح تلكانا موجودين بالخدمة.<br>
+                يوم سعيد! 🌹
+            `;
+        }
+
+        // 4. التحيات
+        if (matchIntent(text, "greeting")) {
+            return "يا هلا ومليون مرحبا! 🌹<br>نورت المتجر يا طيب. كلي، شلون اكدر اساعدك اليوم؟";
+        }
+
+        // 5. الثقة
+        if (matchIntent(text, "trust")) {
+            return `
+                بمتجر CD، القاعدة عدنا تقول: <br>
+                <div class="trust-badge">🛡️ <b>الزبون يستلم شغال 100%، يله يحول الفلوس!</b></div>
+                <br>
+                يعني (تفعيل > تجربة > دفع). اكو ضمان اقوى من هذا؟ 😉
+            `;
+        }
+
+        // 6. القائمة
+        if (matchIntent(text, "menu")) {
+            return `
+                القائمة الذهبية بأسعار عراقية 🇮🇶:<br><br>
+                🤖 <b>ChatGPT Plus</b><br>
+                🎨 <b>Canva Pro</b><br>
+                🎬 <b>CapCut Pro</b><br>
+                📺 <b>YouTube Premium</b><br><br>
+                اي واحد منهم تحس تحتاجه هسة؟
+            `;
+        }
+
+        // 7. الشراء (Closing)
+        if (activeContext && matchIntent(text, "buy")) {
+            let p = concepts.products[activeContext];
+            return `
+                اختيار المحترفين! 👑<br>
+                علمود نفعل لك اشتراك **${p.name}** بأسرع وقت، حولتلك المحادثة لمدير المتجر مباشرة.<br>
+                اضغط الزر وكول "تم" بالواتساب 👇
+                <div class="whatsapp-card">
+                    <div style="color:#fff; margin-bottom:5px;">سأقوم بتجهيز الطلب فوراً</div>
+                    <a href="https://wa.me/${OWNER_NUMBER}?text=${encodeURIComponent('السلام عليكم، نويت اشتري ' + p.name + '.. ممكن طريقة الدفع؟')}" target="_blank" class="whatsapp-btn">
+                         ✅ إتمام الطلب في واتساب
+                    </a>
+                </div>
+            `;
+        }
+
+        // 8. المنتجات
+        let productKey = detectProduct(text);
+        if (productKey) {
+            activeContext = productKey;
+            let p = concepts.products[productKey];
+            
+            let pricesHTML = p.prices.map(item => 
+                `<div class="price-row"><span>${item.t}</span><span class="highlight">${item.p}</span></div>`
+            ).join("");
+
+            return `
+                <b>${p.name}</b>؟ اختيار ممتاز! 👌<br>
+                ${p.pitch}
+                <div class="price-box">${pricesHTML}</div>
+                <div class="trust-badge">✨ ضمان كامل المدة + دعم فني</div>
+                <br>
+                <b>${p.action}</b> (اكتب "نعم" او "اريد")
+            `;
+        }
+
+        // 9. الشكر
+        if (matchIntent(text, "thanks")) {
+            return "تدلل يا طيب! واجبي هذا. ❤️<br>اذا عندك اي استفسار ثاني اني موجود.";
+        }
+
+        // 10. Fallback
+        return `
+            طلبك على راسي يا غالي! 🌹<br>
+            بس لأن تفاصيل طلبك دقيقة، اريدك تتواصل ويا **أبو المتجر** مباشرة حتى يرتبلك الموضوع مثل ما تحب.<br><br>
+            راسلنا هنا وما بنقصر وياك 👇
+            <div class="whatsapp-card">
+                 <a href="https://wa.me/${OWNER_NUMBER}" target="_blank" class="whatsapp-btn">
+                     📞 التحدث مع الإدارة (واتساب)
+                 </a>
+            </div>
+        `;
+    }
+
+    // --- 4. UTILS ---
+
+    function matchIntent(text, intent) {
+        return concepts.intents[intent].some(word => text.includes(word));
+    }
+
+    function detectProduct(text) {
+        for (let key in concepts.product_keys) {
+            if (concepts.product_keys[key].some(alias => text.includes(alias))) return key;
+        }
+        return null;
+    }
+
+    // --- 5. UI CONTROLS ---
+
+    function sendMessage() {
+        let input = document.getElementById('userInput');
+        let text = input.value.trim();
+        if (!text) return;
+
+        addMsg(text, 'user');
+        input.value = '';
+        input.blur();
+
+        showTyping(true);
+
+        let delay = Math.floor(Math.random() * 500) + 700; 
+
+        setTimeout(() => {
+            let reply = processMessage(text);
+            showTyping(false);
+            addMsg(reply, 'ai');
+        }, delay);
+    }
+
+    function quickSend(text) {
+        document.getElementById('userInput').value = text;
+        sendMessage();
+    }
+
+    function addMsg(html, type) {
+        let container = document.getElementById('chat-container');
+        let div = document.createElement('div');
+        div.className = `msg ${type}`;
+        div.innerHTML = html;
+        container.appendChild(div);
+        setTimeout(() => { container.scrollTop = container.scrollHeight; }, 50);
+    }
+
+    function showTyping(show) {
+        let indicator = document.getElementById('typing-indicator');
+        let container = document.getElementById('chat-container');
+        if (show) {
+            indicator.style.display = 'block';
+            container.appendChild(indicator);
+            container.scrollTop = container.scrollHeight;
+        } else {
+            indicator.style.display = 'none';
+        }
+    }
+
+    document.getElementById('userInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+</script>
+
+</body>
+</html>
